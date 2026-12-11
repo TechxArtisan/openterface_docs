@@ -307,8 +307,14 @@ function upsertDescription(filePath, newDesc, dryRun) {
 }
 
 async function loadAiClient() {
-  const loader = path.join(REPO_ROOT, '../web-dev-tool/scripts/lib/load-ai-txa-api.mjs');
-  if (!fs.existsSync(loader)) return null;
+  const candidates = [
+    path.join(REPO_ROOT, '../../scripts/lib/load-ai-txa-api.mjs'),
+  ];
+  if (process.env.OP_SITE_OPS_ROOT) {
+    candidates.unshift(path.join(process.env.OP_SITE_OPS_ROOT, 'scripts/lib/load-ai-txa-api.mjs'));
+  }
+  const loader = candidates.find((candidate) => fs.existsSync(candidate));
+  if (!loader) return null;
   const mod = await import(loader);
   return mod;
 }
